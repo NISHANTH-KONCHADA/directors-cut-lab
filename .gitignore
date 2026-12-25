@@ -1,0 +1,17 @@
+# Secrets & private files (never commit)
+.env
+.env.*
+!.env.example
+sarvam-hackathon-complete-guide.md
+
+# Environments & outputs
+.venv/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+outputs/
+*.wav
+*.mp3
+test_body.json
+stream_headers.txt
