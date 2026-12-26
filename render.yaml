@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: directors-cut-lab
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: BETA_TTS_MODEL_ID
+        sync: false
+      - key: PUBLIC_DEMO_LIMIT_PER_MIN
+        value: "20"

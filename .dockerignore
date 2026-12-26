@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+.env.*
+!.env.example
+outputs
+*.wav
+*.mp3
+sarvam-hackathon-complete-guide.md
+test_beta_tts.py
+frontend/node_modules
+frontend/dist
