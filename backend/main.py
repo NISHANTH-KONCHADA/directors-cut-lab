@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import random
+import time
 import uuid
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -44,6 +47,29 @@ app.add_middleware(
 )
 
 service = SarvamService()
+
+# Optional per-IP rate limit for public demo deployments (0 = disabled locally).
+_RATE_LIMIT_PER_MIN = int(os.environ.get("PUBLIC_DEMO_LIMIT_PER_MIN", "0") or "0")
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+
+
+def _check_rate_limit(request: Request) -> None:
+    if _RATE_LIMIT_PER_MIN <= 0:
+        return
+    client_ip = (
+        request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    now = time.monotonic()
+    bucket = _RATE_BUCKETS[client_ip]
+    while bucket and now - bucket[0] > 60.0:
+        bucket.popleft()
+    if len(bucket) >= _RATE_LIMIT_PER_MIN:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Demo rate limit reached ({_RATE_LIMIT_PER_MIN} requests/min). Please wait a moment.",
+        )
+    bucket.append(now)
 
 
 class DirectRequest(BaseModel):
@@ -120,6 +146,11 @@ class AuditRequest(BaseModel):
     language_code: str = "en-IN"
 
 
+@app.get("/api/health")
+async def health() -> dict:
+    return {"ok": True, "status": service.status()}
+
+
 @app.get("/api/config")
 async def get_config() -> dict:
     return {
@@ -146,7 +177,8 @@ async def validate_beat(req: ValidateRequest) -> dict:
 
 
 @app.post("/api/direct")
-async def direct_script(req: DirectRequest) -> dict:
+async def direct_script(req: DirectRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     if not req.prompt.strip() and not req.doc_context.strip():
         raise HTTPException(status_code=400, detail="Enter an idea, paste a script, or upload a document first.")
     try:
@@ -202,7 +234,8 @@ async def transcribe_voice(file: UploadFile = File(...), language_code: str = Fo
 
 
 @app.post("/api/render-beat")
-async def render_single_beat(req: BeatRenderRequest) -> dict:
+async def render_single_beat(req: BeatRenderRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     b = req.beat
     sem = asyncio.Semaphore(3)
 
@@ -226,8 +259,9 @@ async def render_single_beat(req: BeatRenderRequest) -> dict:
 
 
 @app.post("/api/render-beats-stream")
-async def render_beats_stream(req: BatchRenderRequest) -> StreamingResponse:
+async def render_beats_stream(req: BatchRenderRequest, request: Request) -> StreamingResponse:
     """Bounded-parallel SSE stream: each beat lights up playable as soon as it finishes."""
+    _check_rate_limit(request)
     sem = asyncio.Semaphore(3)
 
     async def event_gen():
@@ -280,7 +314,8 @@ async def stitch(req: StitchRequest) -> dict:
 
 
 @app.post("/api/lab/blind-ab")
-async def lab_blind_ab(req: BlindABRequest) -> dict:
+async def lab_blind_ab(req: BlindABRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     if not req.text.strip():
         raise HTTPException(status_code=400, detail="Beat text cannot be empty.")
 
@@ -386,8 +421,9 @@ async def lab_ab_stats() -> dict:
 
 
 @app.post("/api/lab/fade-check")
-async def lab_fade_check(req: FadeCheckRequest) -> dict:
+async def lab_fade_check(req: FadeCheckRequest, request: Request) -> dict:
     """Compare sending combined text in 1 call vs separate 1-2 sentence beat calls."""
+    _check_rate_limit(request)
     if not req.beats:
         raise HTTPException(status_code=400, detail="Need at least 1 beat.")
     first = req.beats[0]
@@ -432,7 +468,8 @@ async def lab_fade_check(req: FadeCheckRequest) -> dict:
 
 
 @app.post("/api/lab/persona-clash")
-async def lab_persona_clash(req: PersonaClashRequest) -> dict:
+async def lab_persona_clash(req: PersonaClashRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     if not req.text.strip():
         raise HTTPException(status_code=400, detail="Text cannot be empty.")
     default_trio = (
