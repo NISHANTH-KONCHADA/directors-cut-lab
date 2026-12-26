@@ -11,8 +11,8 @@ Turn a vague idea, rough script, or real document into a **parsed, emotion-direc
 ## Features
 
 - **Bring Anything:** Start from a 1–2 line idea (ads, short films, dialogues, stories, explainers), a rough script, a voice note (**Saaras STT**), or an uploaded document/PDF/image (**Sarvam Vision / Document AI**).
-- **Director Controls:** Format (`Ad / Promo / Reel`, `Short Film / Dialogue`, `Story / Mythology`, `Podcast / News / Explainer`, `Document Drama`), Duration target (`15s` / `30s` / `60s` / `2 min`), Character roster (`1–4 voices`), Language (11 Indian languages + English), and Emotion arc.
-- **Parsed & Directed Script (Left Panel):** Editable beat cards powered by **Sarvam 105B**, **Language ID**, **Transliteration**, and **Mayura** translation (formal / colloquial / classic / code-mixed registers) with live rule checks (500-char limit, 12 allowed emotion/sound tags, native-script reminders, auto-splitting between sentences).
+- **Director Controls:** Format (`Ad / Promo / Reel`, `Short Film / Dialogue`, `Story / Mythology`, `Podcast / News / Explainer`, `Document Drama`), Duration target (`15s` / `30s` / `60s` / `2 min` / `Full script`), Character roster (`1–4 voices` with optional pre-generation voice pinning), Language (11 Indian languages + English), and Emotion arc.
+- **Parsed & Directed Script (Left Panel):** Editable beat cards powered by **Sarvam 105B Conversations** (with fallback to **Sarvam 105B**), **Language ID**, **Transliteration**, and **Mayura** translation (formal / colloquial / classic / code-mixed registers) with live rule checks (500-char limit, strict sanitization keeping only the 12 allowed emotion/sound tags, native-script reminders, and 1-click **Cast Roster** voice locking per character).
 - **Parallel Audio Stage (Right Panel):** Bounded-parallel SSE streaming renders beats right beside their script cards as soon as each finishes, with opt-in **Take 1/2/3** auditions, lossless **`wav` master stitching** (with configurable pauses between beats), and live warnings/latency metadata.
 - **Can It Act? Beta Lab:**
   - **Blind A/B Arena:** Randomized `Voice A` vs `Voice B` voting comparing **Sarvam's latest TTS model** vs **Bulbul v4 Flash** — reveals model identity, latency, and observed cost only *after* voting.
@@ -25,7 +25,7 @@ Turn a vague idea, rough script, or real document into a **parsed, emotion-direc
 
 - **Sarvam's latest TTS model** (expressive directed speech)
 - **Bulbul v4 Flash** (real-time baseline for Blind A/B)
-- **Sarvam 105B** (script directing & structured beat generation)
+- **Sarvam 105B Conversations** (fast script directing & structured beat generation, with **Sarvam 105B** fallback)
 - **Mayura** (`mayura:v1` multilingual adaptation & registers)
 - **Transliteration** (native-script helper)
 - **Language ID** (source language detection)
@@ -58,6 +58,27 @@ Turn a vague idea, rough script, or real document into a **parsed, emotion-direc
    uvicorn backend.main:app --reload --port 8000
    ```
    Open `http://127.0.0.1:8000`.
+
+## Verified Benchmarks (Observed Local Runs)
+
+- **Full 4-page screenplay table read (`Conversations by the Sea — EP1`):** `32 / 32` dialogue beats rendered cleanly with **0 API warnings**, stitched into a **`2m 36s` lossless WAV** in **`20.53s` wall time** (~₹1.91 estimated spend, concurrency 3).
+- **Blind A/B comparison (same voice & horror line):** **Sarvam's latest TTS model** (`2.2s`, ~₹0.066, 5s clip) vs **Bulbul v4 Flash** (`1.35s`, ~₹0.104, 4s clip).
+- **Hindi 30s radio ad (4 beats, parallel):** `1.73s–3.06s` per beat, ~₹0.35 estimated total.
+
+## Deploy (Docker / Render)
+
+The included [`Dockerfile`](Dockerfile) builds the React frontend and serves both API + SPA from a single FastAPI container (with `/api/health` and optional `PUBLIC_DEMO_LIMIT_PER_MIN` per-IP protection).
+
+```bash
+docker build -t directors-cut-lab .
+docker run -p 8000:8000 \
+  -e SARVAM_API_KEY=your_api_key \
+  -e BETA_TTS_MODEL_ID=your_model_id \
+  -e PUBLIC_DEMO_LIMIT_PER_MIN=20 \
+  directors-cut-lab
+```
+
+Or connect this repository directly to **Render** using [`render.yaml`](render.yaml) and add `SARVAM_API_KEY` and `BETA_TTS_MODEL_ID` as secret environment variables.
 
 ## Languages Supported
 
