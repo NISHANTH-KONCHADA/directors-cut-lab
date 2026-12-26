@@ -48,3 +48,205 @@ body,
 input[type="range"] {
   accent-color: #141413;
 }
+
+/* Editorial matte dark theme — triggered via minimal Sun/Moon toggle (html.dark) */
+html.dark {
+  color-scheme: dark;
+  --bg: #111110;
+  --shell: #1d1d1a;
+  --shell-hover: #262622;
+  --sage-bg: #1f2a1b;
+  --sage-badge: #22301d;
+  --sage-ink: #b9d1a7;
+  --border: #2a2a26;
+  --border-strong: #3a3a35;
+  --ink: #efeee9;
+  --ink-muted: #a4a39c;
+  --ink-faint: #74736d;
+}
+
+html.dark,
+html.dark body,
+html.dark #root {
+  background: #111110;
+  color: #efeee9;
+}
+
+html.dark input[type="range"] {
+  accent-color: #efeee9;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #33332e;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #45453f;
+}
+
+/* Surfaces */
+html.dark .bg-white {
+  background-color: #161614;
+}
+html.dark .bg-\[\#fcfcfb\],
+html.dark .hover\:bg-\[\#fcfcfb\]:hover {
+  background-color: #1b1b18;
+}
+html.dark .bg-\[\#fafaf9\] {
+  background-color: #141412;
+}
+html.dark .bg-\[\#f8f8f7\],
+html.dark .bg-\[\#f7f7f6\],
+html.dark .hover\:bg-\[\#f7f7f6\]:hover {
+  background-color: #1f1f1c;
+}
+html.dark .bg-\[\#f4f4f3\],
+html.dark .hover\:bg-\[\#f4f4f3\]:hover {
+  background-color: #20201d;
+}
+html.dark .bg-\[\#eaeae8\],
+html.dark .hover\:bg-\[\#eaeae8\]:hover,
+html.dark .bg-\[\#e9e9e7\],
+html.dark .hover\:bg-\[\#e9e9e7\]:hover,
+html.dark .hover\:bg-\[\#efefed\]:hover {
+  background-color: #2a2a26;
+}
+html.dark .bg-\[\#e2e2df\] {
+  background-color: #34342f;
+}
+
+/* Borders & Dividers */
+html.dark .border-\[\#ececea\],
+html.dark .border-\[\#eaeae8\],
+html.dark .border-\[\#e8e8e6\],
+html.dark .border-\[\#e6e6e4\],
+html.dark .border-\[\#f2f2f0\],
+html.dark .divide-\[\#f2f2f0\] > :not(:last-child) {
+  border-color: #2a2a26;
+}
+html.dark .hover\:border-\[\#d4d4d0\]:hover,
+html.dark .hover\:border-\[\#d8d8d4\]:hover,
+html.dark .hover\:border-\[\#cfcfca\]:hover,
+html.dark .focus\:border-\[\#c9c9c4\]:focus {
+  border-color: #46463f;
+}
+html.dark .ring-\[\#e2e2df\] {
+  --tw-ring-color: #383833;
+}
+html.dark .focus\:bg-white:focus {
+  background-color: #1b1b18;
+}
+
+/* Text */
+html.dark .text-\[\#141413\],
+html.dark .hover\:text-\[\#141413\]:hover {
+  color: #efeee9;
+}
+html.dark .text-\[\#2d2d2a\],
+html.dark .text-\[\#3f3f3c\] {
+  color: #d7d6cf;
+}
+html.dark .text-\[\#5c5c59\],
+html.dark .text-\[\#6b6b68\] {
+  color: #a4a39c;
+}
+html.dark .text-\[\#8a8a86\],
+html.dark .text-\[\#8c8c88\],
+html.dark .text-\[\#9c9c98\],
+html.dark .text-\[\#a0a09b\],
+html.dark .text-\[\#a3a3a0\] {
+  color: #7c7b75;
+}
+html.dark .text-\[\#d6d6d2\] {
+  color: #41413c;
+}
+html.dark .placeholder\:text-\[\#a0a09b\]::placeholder {
+  color: #6d6c66;
+}
+
+/* Primary inverted buttons & active chips */
+html.dark .bg-\[\#141413\],
+html.dark .hover\:bg-\[\#141413\]:hover {
+  background-color: #efeee9;
+}
+html.dark .bg-\[\#141413\].text-white,
+html.dark .hover\:bg-\[\#141413\]:hover.hover\:text-white,
+html.dark .bg-\[\#141413\] .text-white {
+  color: #141413;
+}
+html.dark .hover\:bg-\[\#2c2c2a\]:hover,
+html.dark .hover\:bg-\[\#2d2d2a\]:hover {
+  background-color: #dcdbd3;
+}
+html.dark .border-\[\#141413\],
+html.dark .hover\:border-\[\#141413\]:hover {
+  border-color: #efeee9;
+}
+html.dark .bg-\[\#8a8a86\] {
+  background-color: #3c3c37;
+}
+
+/* Soft sage accents */
+html.dark .bg-\[\#eef2e9\],
+html.dark .bg-\[\#eef2e9\]\/60,
+html.dark .bg-\[\#f4f7f1\],
+html.dark .hover\:bg-\[\#eef2e9\]:hover {
+  background-color: #1f2a1b;
+}
+html.dark .bg-\[\#e6f0df\],
+html.dark .hover\:bg-\[\#e3ebda\]:hover,
+html.dark .hover\:bg-\[\#dfe6d7\]:hover {
+  background-color: #273722;
+}
+html.dark .border-\[\#dce4d3\],
+html.dark .border-\[\#e2e7dc\],
+html.dark .border-\[\#e4e8de\] {
+  border-color: #33452c;
+}
+html.dark .ring-\[\#dce4d3\] {
+  --tw-ring-color: #33452c;
+}
+html.dark .text-\[\#4b603c\],
+html.dark .text-\[\#425833\] {
+  color: #b9d1a7;
+}
+
+/* Error & Warning tints */
+html.dark .bg-\[\#fdf5f3\],
+html.dark .bg-\[\#fdf1ef\],
+html.dark .bg-\[\#f9e7e4\],
+html.dark .hover\:bg-\[\#fdf5f3\]:hover {
+  background-color: #2c1b18;
+}
+html.dark .border-\[\#eed4d0\] {
+  border-color: #4f2c26;
+}
+html.dark .text-\[\#9e3326\],
+html.dark .text-\[\#b43c2c\],
+html.dark .hover\:text-\[\#b43c2c\]:hover {
+  color: #f09c8e;
+}
+html.dark .bg-\[\#fbf6ea\] {
+  background-color: #2b2416;
+}
+html.dark .text-\[\#8a6012\],
+html.dark .text-\[\#9a6b19\] {
+  color: #e6be6c;
+}
+
+/* Native select options & subtle shadows */
+html.dark select option {
+  background-color: #1a1a17;
+  color: #efeee9;
+}
+html.dark .shadow-\[0_2px_12px_rgba\(0\,0\,0\,0\.03\)\],
+html.dark .shadow-\[0_2px_10px_rgba\(0\,0\,0\,0\.025\)\] {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.32);
+}
+
+/* Keep BrandMark / active audio play icons crisp in dark mode */
+html.dark button.bg-\[\#141413\] {
+  color: #141413;
+}
+html.dark a.bg-\[\#141413\] {
+  color: #141413;
+}

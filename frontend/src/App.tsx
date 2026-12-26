@@ -6,10 +6,12 @@ import {
   FileDown,
   FlaskConical,
   Megaphone,
+  Moon,
   PanelLeft,
   Plus,
   Scale,
   Sparkles,
+  Sun,
   Users,
 } from "lucide-react";
 import type {
@@ -52,6 +54,13 @@ export default function App() {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [view, setView] = useState<ViewKey>("studio");
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try {
+      return localStorage.getItem("dcl-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
   const [labTab, setLabTab] = useState<"ab" | "stress" | "audit">("ab");
   const [labSeedBeat, setLabSeedBeat] = useState<Beat | null>(null);
 
@@ -76,6 +85,15 @@ export default function App() {
   const [masterDuration, setMasterDuration] = useState<number | null>(null);
   const [masterLoading, setMasterLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("dcl-theme", theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
 
   useEffect(() => {
     api
@@ -376,21 +394,37 @@ export default function App() {
           })}
         </div>
 
-        <div
-          title={
-            config.status.latest_tts_configured && config.status.api_key_configured
-              ? "API configured"
-              : "Check .env configuration"
-          }
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f4f3] text-[10px] font-medium text-[#4b603c]"
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
+        <div className="flex flex-col items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8c8c88] transition hover:bg-[#f4f4f3] hover:text-[#141413]"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-[16px] w-[16px]" strokeWidth={1.6} />
+            ) : (
+              <Moon className="h-[16px] w-[16px]" strokeWidth={1.6} />
+            )}
+          </button>
+
+          <div
+            title={
               config.status.latest_tts_configured && config.status.api_key_configured
-                ? "bg-[#5a7d43]"
-                : "bg-[#c78d2e]"
-            }`}
-          />
+                ? "API configured"
+                : "Check .env configuration"
+            }
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f4f4f3] text-[10px] font-medium text-[#4b603c]"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                config.status.latest_tts_configured && config.status.api_key_configured
+                  ? "bg-[#5a7d43]"
+                  : "bg-[#c78d2e]"
+              }`}
+            />
+          </div>
         </div>
       </aside>
 
