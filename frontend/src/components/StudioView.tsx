@@ -213,9 +213,14 @@ export function StudioView({
         {/* LEFT — Parsed Script */}
         <div className="overflow-y-auto border-r border-[#ececea] px-5 py-4 lg:col-span-7">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a8a86]">
-              Script
-            </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8a8a86]">
+                Script
+              </span>
+              <span className="truncate text-[11px] text-[#a0a09b]">
+                Tags direct emotion — they aren&apos;t spoken aloud.
+              </span>
+            </div>
             <button
               type="button"
               onClick={onAddBeat}
