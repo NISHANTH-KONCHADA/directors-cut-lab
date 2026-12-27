@@ -74,26 +74,26 @@ export function VoicesView({ config }: VoicesViewProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-8 py-10">
-      <div className="mb-7">
-        <h2 className="font-serif text-[32px] font-normal tracking-[-0.02em] text-[#141413]">
+    <div className="mx-auto w-full max-w-[1000px] px-6 py-7">
+      <div className="mb-5">
+        <h2 className="font-serif text-[28px] font-normal tracking-[-0.02em] text-[#141413]">
           Voices & Cast
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#6b6b68]">
-          Curated archetypes supported on {config.latest_tts_label}. Regional Odia and Malayalam scripts work with any listed voice by setting <code className="rounded bg-[#f4f4f3] px-1 py-0.5 font-mono text-[11px]">language_code</code>.
+        <p className="mt-0.5 text-[12.5px] text-[#6b6b68]">
+          Archetype voices for {config.latest_tts_label}. Odia & Malayalam work with any listed voice.
         </p>
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-1.5">
+      <div className="mb-5 flex flex-wrap gap-1.5">
         {categories.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setFilterCat(cat)}
-            className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition ${
+            className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition ${
               filterCat === cat
-                ? "border-[#141413] bg-[#141413] text-white"
-                : "border-[#e8e8e6] bg-white text-[#5c5c59] hover:border-[#d4d4d0] hover:text-[#141413]"
+                ? "bg-[#141413] text-white"
+                : "border border-[#e8e8e6] bg-white text-[#5c5c59] hover:border-[#d4d4d0] hover:text-[#141413]"
             }`}
           >
             {cat}
@@ -102,31 +102,28 @@ export function VoicesView({ config }: VoicesViewProps) {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-[#eed4d0] bg-[#fdf5f3] px-4 py-2.5 text-[12.5px] text-[#9e3326]">
+        <div className="mb-4 rounded-lg border border-[#eed4d0] bg-[#fdf5f3] px-3 py-2 text-[12px] text-[#9e3326]">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {filtered.map((v) => (
           <div
             key={v.id}
-            className="flex flex-col justify-between rounded-[18px] border border-[#eaeae8] bg-white p-4 transition hover:border-[#d4d4d0]"
+            className="flex flex-col justify-between rounded-[13px] border border-[#eaeae8] bg-white p-3 transition hover:border-[#d4d4d0]"
           >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-[14px] font-medium text-[#141413]">{v.name}</div>
-                  <div className="mt-0.5 text-[12px] text-[#6b6b68]">{v.style}</div>
-                </div>
-                <span className="shrink-0 rounded-full bg-[#eef2e9] px-2 py-0.5 font-mono text-[10px] font-medium text-[#4b603c]">
-                  {v.lang}
-                </span>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="truncate text-[13px] font-medium text-[#141413]">{v.name}</div>
+                <div className="truncate text-[11px] text-[#6b6b68]">{v.style}</div>
               </div>
-              <div className="mt-2.5 font-mono text-[10.5px] text-[#9c9c98]">{v.id}</div>
+              <span className="shrink-0 font-mono text-[10px] text-[#8a8a86]">
+                {v.lang.slice(0, 2).toUpperCase()}
+              </span>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               {previews[v.id] ? (
                 <AudioPlayer src={previews[v.id]} compact />
               ) : (
@@ -134,12 +131,12 @@ export function VoicesView({ config }: VoicesViewProps) {
                   type="button"
                   onClick={() => previewVoice(v)}
                   disabled={loadingId === v.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e6e4] bg-[#f8f8f7] px-3 py-1.5 text-[12px] font-medium text-[#141413] transition hover:bg-[#efefed]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#f4f4f3] px-2.5 py-1 text-[11px] font-medium text-[#141413] transition hover:bg-[#e9e9e7]"
                 >
                   {loadingId === v.id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
-                    <Volume2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <Volume2 className="h-3 w-3" strokeWidth={1.6} />
                   )}
                   Audition
                 </button>

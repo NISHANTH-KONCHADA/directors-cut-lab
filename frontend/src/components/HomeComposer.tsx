@@ -146,8 +146,8 @@ export function HomeComposer({
   };
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-[740px] flex-col items-center justify-center px-6 py-12">
-      <h1 className="mb-7 font-serif text-[40px] font-normal leading-tight tracking-[-0.025em] text-[#141413]">
+    <div className="mx-auto flex min-h-full w-full max-w-[680px] flex-col items-center justify-center px-5 py-10">
+      <h1 className="mb-6 font-serif text-[36px] font-normal leading-tight tracking-[-0.025em] text-[#141413]">
         Direct a scene.
       </h1>
 
@@ -391,19 +391,19 @@ export function HomeComposer({
       )}
 
       {/* 3 Minimalist Preset Starter Cards */}
-      <div className="mt-10 grid w-full grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div className="mt-7 grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
         {config.presets.map((preset) => (
           <button
             key={preset.id}
             type="button"
             onClick={() => onSelectPreset(preset)}
-            className="group flex flex-col items-start rounded-[18px] border border-[#eaeae8] bg-white p-5 text-left transition duration-150 hover:border-[#d4d4d0] hover:bg-[#fcfcfb]"
+            className="group flex flex-col items-start rounded-[14px] border border-[#eaeae8] bg-white p-4 text-left transition duration-150 hover:border-[#d4d4d0] hover:bg-[#fcfcfb]"
           >
-            <div className="mb-4 flex h-8 w-8 items-center justify-center rounded-lg text-[#141413] transition group-hover:scale-[1.04]">
+            <div className="mb-3 flex h-7 w-7 items-center justify-center rounded-lg text-[#141413]">
               <PresetIcon name={preset.icon} />
             </div>
-            <div className="text-[13.5px] font-medium text-[#141413]">{preset.title}</div>
-            <div className="mt-1 text-[12px] leading-[1.45] text-[#6b6b68]">
+            <div className="text-[13px] font-medium text-[#141413]">{preset.title}</div>
+            <div className="mt-0.5 text-[11.5px] leading-[1.4] text-[#6b6b68]">
               {preset.subtitle}
             </div>
           </button>

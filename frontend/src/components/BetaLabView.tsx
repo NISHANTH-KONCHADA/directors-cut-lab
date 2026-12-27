@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
-  FlaskConical,
   Loader2,
   Scale,
   ScanText,
@@ -224,37 +223,33 @@ export function BetaLabView({
   const latestPct = totalVotes ? Math.round(((abStats?.latest_wins || 0) / totalVotes) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-[980px] px-8 py-10">
-      <div className="mb-6">
-        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#eef2e9] px-2.5 py-0.5 text-[11px] font-medium text-[#4b603c]">
-          <FlaskConical className="h-3 w-3" /> Can It Act? — Beta Testers Lab
-        </div>
-        <h2 className="font-serif text-[34px] font-normal tracking-[-0.02em] text-[#141413]">
-          Put every line on trial.
+    <div className="mx-auto w-full max-w-[900px] px-6 py-7">
+      <div className="mb-5">
+        <h2 className="font-serif text-[28px] font-normal tracking-[-0.02em] text-[#141413]">
+          Beta Lab
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#6b6b68]">
-          Blind compare {config.latest_tts_label} vs {config.flash_tts_label}, stress-test emotion fade and mismatched personas, and audit pronunciation with Saaras STT.
+        <p className="mt-0.5 text-[12.5px] text-[#6b6b68]">
+          Blind compare {config.latest_tts_label} vs {config.flash_tts_label}, test fade & personas, and audit pronunciation with Saaras STT.
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="mb-6 inline-flex rounded-full border border-[#e8e8e6] bg-[#f7f7f6] p-1">
+      <div className="mb-5 inline-flex rounded-full border border-[#e8e8e6] bg-[#f7f7f6] p-0.5">
         {[
-          { id: "ab", label: "Blind A/B Arena", icon: Scale },
-          { id: "stress", label: "Fade & Persona Clash", icon: Sparkles },
-          { id: "audit", label: "Saaras STT Audit", icon: ScanText },
+          { id: "ab", label: "Blind A/B", icon: Scale },
+          { id: "stress", label: "Fade & Clash", icon: Sparkles },
+          { id: "audit", label: "STT Audit", icon: ScanText },
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id as "ab" | "stress" | "audit")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12.5px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[12px] font-medium transition ${
               tab === id
                 ? "bg-white text-[#141413] shadow-xs"
                 : "text-[#6b6b68] hover:text-[#141413]"
             }`}
           >
-            <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <Icon className="h-3 w-3" strokeWidth={1.6} />
             {label}
           </button>
         ))}

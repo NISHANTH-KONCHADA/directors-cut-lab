@@ -30,41 +30,40 @@ export function TelemetryView() {
   const s = data?.summary;
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-8 py-10">
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-[960px] px-6 py-7">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="font-serif text-[32px] font-normal tracking-[-0.02em] text-[#141413]">
-            Telemetry & Feedback Pack
+          <h2 className="font-serif text-[28px] font-normal tracking-[-0.02em] text-[#141413]">
+            Telemetry
           </h2>
-          <p className="mt-1 text-[13.5px] text-[#6b6b68]">
-            Redacted session metrics, warnings, request IDs, and observed spend — ready for Sarvam's Product Feedback Form.
+          <p className="mt-0.5 text-[12.5px] text-[#6b6b68]">
+            Redacted session metrics, warnings, request IDs, and spend.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={refresh}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e6e4] bg-white px-3.5 py-1.5 text-[12px] font-medium text-[#141413] hover:bg-[#f4f4f3]"
+            className="inline-flex items-center gap-1 rounded-full border border-[#e6e6e4] bg-white px-3 py-1 text-[11.5px] font-medium text-[#141413] hover:bg-[#f4f4f3]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <a
             href="/api/feedback-export"
             download="directors-cut-beta-feedback.md"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-1.5 text-[12px] font-medium text-white hover:bg-[#2c2c2a]"
+            className="inline-flex items-center gap-1 rounded-full bg-[#141413] px-3 py-1 text-[11.5px] font-medium text-white hover:bg-[#2c2c2a]"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3 w-3" />
             Export .md
           </a>
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         {[
-          { label: "Total calls", val: s?.total_requests ?? 0 },
+          { label: "Calls", val: s?.total_requests ?? 0 },
           { label: "Avg latency", val: `${s?.avg_latency_sec ?? 0}s` },
           { label: "Warnings", val: s?.warnings_count ?? 0 },
           { label: "Errors", val: s?.error_requests ?? 0 },
@@ -72,27 +71,26 @@ export function TelemetryView() {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-[16px] border border-[#e8e8e6] bg-white px-4 py-3.5"
+            className="rounded-[12px] border border-[#e8e8e6] bg-white px-3 py-2.5"
           >
-            <div className="text-[11px] text-[#8a8a86]">{kpi.label}</div>
-            <div className="mt-1 font-mono text-[20px] font-medium text-[#141413]">
+            <div className="text-[10.5px] text-[#8a8a86]">{kpi.label}</div>
+            <div className="mt-0.5 font-mono text-[17px] font-medium text-[#141413]">
               {kpi.val}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Preview Feedback Report */}
-      <div className="mb-6 flex items-center justify-between rounded-[16px] border border-[#e2e7dc] bg-[#f4f7f1] px-4 py-3">
-        <span className="text-[12.5px] text-[#425833]">
-          API keys and private model identifiers are automatically redacted from exports.
+      <div className="mb-4 flex items-center justify-between rounded-[12px] border border-[#e2e7dc] bg-[#f4f7f1] px-3.5 py-2">
+        <span className="text-[11.5px] text-[#425833]">
+          API keys and private model identifiers are redacted from exports.
         </span>
         <button
           type="button"
           onClick={loadReport}
-          className="rounded-full bg-white px-3 py-1 text-[12px] font-medium text-[#425833] shadow-xs ring-1 ring-[#dce4d3] hover:bg-[#eef2e9]"
+          className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#425833] ring-1 ring-[#dce4d3] hover:bg-[#eef2e9]"
         >
-          {markdown ? "Reload preview" : "Preview report"}
+          {markdown ? "Reload" : "Preview"}
         </button>
       </div>
 

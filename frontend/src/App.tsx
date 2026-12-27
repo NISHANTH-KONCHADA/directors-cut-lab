@@ -430,7 +430,7 @@ export default function App() {
 
       {/* SECONDARY CLEAN SIDEBAR */}
       {sidebarOpen && (
-        <nav className="hidden w-[228px] shrink-0 flex-col justify-between border-r border-[#ececea] bg-white px-3 py-4 md:flex">
+        <nav className="hidden w-[204px] shrink-0 flex-col justify-between border-r border-[#ececea] bg-white px-2.5 py-3.5 md:flex">
           <div>
             <div className="mb-4 flex items-center justify-between px-2">
               <span className="text-[16px] font-medium tracking-[-0.015em] text-[#141413]">
