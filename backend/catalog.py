@@ -79,10 +79,10 @@ FORMATS = [
 ]
 
 DURATIONS = [
-    {"id": "15s", "label": "15s reel", "beats": 3, "words": 35},
-    {"id": "30s", "label": "30s ad", "beats": 4, "words": 70},
-    {"id": "60s", "label": "60s scene", "beats": 6, "words": 135},
-    {"id": "120s", "label": "2 min story", "beats": 9, "words": 260},
+    {"id": "15s", "label": "15s", "beats": 3, "words": 35},
+    {"id": "30s", "label": "30s", "beats": 4, "words": 70},
+    {"id": "60s", "label": "60s", "beats": 6, "words": 135},
+    {"id": "120s", "label": "2 min", "beats": 9, "words": 260},
     {"id": "full", "label": "Full script", "beats": 36, "words": 600},
 ]
 

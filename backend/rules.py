@@ -174,6 +174,18 @@ def clean_text_for_tts(text: str) -> str:
     out = SQUARE_TAG_RE.sub(_keep_allowed_square, out)
     # Normalize stage directions like (whispering)
     out = re.sub(r"\((whispering|whisper|laughing|laughs|sighs|crying|coughing|shouting)\)", "", out, flags=re.I)
+    # Deduplicate stray repeated opening emotion tags (e.g., "<angry> ... <angry>" -> "<angry> ...")
+    seen_emotions: set[str] = set()
+    def _dedupe_open_emotion(match: re.Match[str]) -> str:
+        full = match.group(0)
+        tag = match.group(1).lower()
+        if full.startswith("</") or tag not in ALLOWED_EMOTION_TAGS:
+            return full
+        if tag in seen_emotions:
+            return ""
+        seen_emotions.add(tag)
+        return f"<{tag}>"
+    out = ANGLE_TAG_RE.sub(_dedupe_open_emotion, out)
     out = re.sub(r"\s+", " ", out).strip()
     return out
 
