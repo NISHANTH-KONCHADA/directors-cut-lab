@@ -4,7 +4,7 @@
 
 # Director's Cut Lab
 
-**Live Demo:** https://directors-cut-lab.onrender.com
+**Live Demo:** https://directors-cut-lab.nkbuilds.live *(Render origin: https://directors-cut-lab.onrender.com)*
 
 **Indic Audio Director & Acting Lab** — built for the Sarvam Year-End Hackathon (**Beta Testers** track).
 
@@ -18,8 +18,8 @@ Turn a vague idea, rough script, or real document into a **parsed, emotion-direc
 
 - **Bring Anything:** Start from a 1–2 line idea (ads, short films, dialogues, stories, explainers), a rough script, a voice note (**Saaras STT**), or an uploaded document/PDF/image (**Sarvam Vision / Document AI**).
 - **Director Controls:** Format (`Ad / Promo / Reel`, `Short Film / Dialogue`, `Story / Mythology`, `Podcast / News / Explainer`, `Document Drama`), Duration target (`15s` / `30s` / `60s` / `2 min` / `Full script`), Character roster (`1–4 voices` with optional pre-generation voice pinning), Language (11 Indian languages + English), and Emotion arc.
-- **Parsed & Directed Script (Left Panel):** Editable beat cards powered by **Sarvam 105B Conversations** (with fallback to **Sarvam 105B**), **Language ID**, **Transliteration**, and **Mayura** translation (formal / colloquial / classic / code-mixed registers) with live rule checks (500-char limit, strict sanitization keeping only the 12 allowed emotion/sound tags, native-script reminders, and 1-click **Cast Roster** voice locking per character).
-- **Parallel Audio Stage (Right Panel):** Bounded-parallel SSE streaming renders beats right beside their script cards as soon as each finishes, with opt-in **Take 1/2/3** auditions, lossless **`wav` master stitching** (with configurable pauses between beats), and live warnings/latency metadata.
+- **Parsed & Directed Script (Left Panel):** Editable beat cards powered by **Sarvam 105B Conversations** (with fallback to **Sarvam 105B**), **Language ID**, **Transliteration**, and **Mayura** translation (formal / colloquial / classic / code-mixed registers) with live rule checks (500-char limit, strict sanitization keeping only the 12 allowed emotion/sound tags, inline reminder that tags aren't spoken aloud, and 1-click **Cast Roster** voice locking per character).
+- **Parallel Audio Stage (Right Panel):** Bounded-parallel SSE streaming renders beats right beside their script cards as soon as each finishes, with opt-in **Take 1/2/3** auditions, lossless **`wav` master stitching** (with configurable pauses between beats), live warnings/latency metadata, and a minimal matte **light / dark mode** toggle.
 - **Can It Act? Beta Lab:**
   - **Blind A/B Arena:** Randomized `Voice A` vs `Voice B` voting comparing **Sarvam's latest TTS model** vs **Bulbul v4 Flash** — reveals model identity, latency, and observed cost only *after* voting.
   - **Emotion-Fade Check:** Side-by-side comparison of 1 combined call vs split 1–2 sentence beats.
@@ -68,8 +68,19 @@ Turn a vague idea, rough script, or real document into a **parsed, emotion-direc
 ## Verified Benchmarks (Observed Local Runs)
 
 - **Full 4-page screenplay table read (`Conversations by the Sea — EP1`):** `32 / 32` dialogue beats rendered cleanly with **0 API warnings**, stitched into a **`2m 36s` lossless WAV** in **`20.53s` wall time** (~₹1.91 estimated spend, concurrency 3).
+- **94-call session telemetry (Sarvam's latest TTS model):** `93` OK / `1` expected HTTP 400 (empty placeholder test) · `0.88s` min / **`2.13s` median** / `5.79s` max latency · `0` API warnings.
 - **Blind A/B comparison (same voice & horror line):** **Sarvam's latest TTS model** (`2.2s`, ~₹0.066, 5s clip) vs **Bulbul v4 Flash** (`1.35s`, ~₹0.104, 4s clip).
 - **Hindi 30s radio ad (4 beats, parallel):** `1.73s–3.06s` per beat, ~₹0.35 estimated total.
+
+## Public Demo Credit Guard
+
+When deployed publicly, set these environment variables to protect API credits (`0` = disabled locally). The guard enforces limits across `localStorage` `X-Device-Id`, an `HttpOnly` device cookie, client IP, and a global daily cap — inspect remaining quota at `GET /api/quota`:
+
+- `PUBLIC_DEMO_LIMIT_PER_MIN=8` (per device & IP burst cap)
+- `PUBLIC_PER_DEVICE_DAILY_LIMIT=12`
+- `PUBLIC_PER_IP_DAILY_LIMIT=20`
+- `PUBLIC_GLOBAL_DAILY_LIMIT=150`
+- In public mode, batch rendering is capped at 6 beats per call and multi-take at 2 takes.
 
 ## Deploy (Docker / Render)
 
