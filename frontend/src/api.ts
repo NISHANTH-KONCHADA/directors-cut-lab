@@ -9,8 +9,36 @@ import type {
   TelemetryResponse,
 } from "./types";
 
+function getDeviceId(): string {
+  const key = "dcl_device_id";
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+function deviceHeaders(extra?: HeadersInit): Headers {
+  const h = new Headers(extra);
+  const id = getDeviceId();
+  if (id) h.set("X-Device-Id", id);
+  return h;
+}
+
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(url, {
+    ...init,
+    credentials: "same-origin",
+    headers: deviceHeaders(init?.headers),
+  });
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
@@ -97,7 +125,8 @@ export const api = {
   ) => {
     const res = await fetch("/api/render-beats-stream", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      headers: deviceHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ beats, use_latest }),
     });
     if (!res.ok || !res.body) {

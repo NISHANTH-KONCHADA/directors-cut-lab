@@ -10,4 +10,10 @@ services:
       - key: BETA_TTS_MODEL_ID
         sync: false
       - key: PUBLIC_DEMO_LIMIT_PER_MIN
+        value: "8"
+      - key: PUBLIC_PER_DEVICE_DAILY_LIMIT
+        value: "12"
+      - key: PUBLIC_PER_IP_DAILY_LIMIT
         value: "20"
+      - key: PUBLIC_GLOBAL_DAILY_LIMIT
+        value: "150"

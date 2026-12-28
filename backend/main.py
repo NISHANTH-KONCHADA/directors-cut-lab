@@ -7,12 +7,15 @@ Run locally with:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import random
+import threading
 import time
 import uuid
 from collections import defaultdict, deque
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -48,28 +51,144 @@ app.add_middleware(
 
 service = SarvamService()
 
-# Optional per-IP rate limit for public demo deployments (0 = disabled locally).
+# ---------------------------------------------------------------------------
+# Credit Guard: per-device + per-IP + global daily caps (0 = disabled locally)
+# ---------------------------------------------------------------------------
 _RATE_LIMIT_PER_MIN = int(os.environ.get("PUBLIC_DEMO_LIMIT_PER_MIN", "0") or "0")
+_PER_DEVICE_DAILY = int(os.environ.get("PUBLIC_PER_DEVICE_DAILY_LIMIT", "0") or "0")
+_PER_IP_DAILY = int(os.environ.get("PUBLIC_PER_IP_DAILY_LIMIT", "0") or "0")
+_GLOBAL_DAILY = int(os.environ.get("PUBLIC_GLOBAL_DAILY_LIMIT", "0") or "0")
+_PUBLIC_LIMITS_ON = any(
+    x > 0 for x in (_RATE_LIMIT_PER_MIN, _PER_DEVICE_DAILY, _PER_IP_DAILY, _GLOBAL_DAILY)
+)
+_QUOTA_PATH = BASE_DIR / "outputs" / "demo_quota.json"
+_QUOTA_LOCK = threading.Lock()
 _RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
 
 
-def _check_rate_limit(request: Request) -> None:
-    if _RATE_LIMIT_PER_MIN <= 0:
-        return
-    client_ip = (
+def _utc_day() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _load_quota() -> dict[str, Any]:
+    day = _utc_day()
+    if _QUOTA_PATH.exists():
+        try:
+            data = json.loads(_QUOTA_PATH.read_text(encoding="utf-8"))
+            if data.get("day") == day:
+                return data
+        except Exception:
+            pass
+    return {"day": day, "global": 0, "devices": {}, "ips": {}}
+
+
+def _save_quota(data: dict[str, Any]) -> None:
+    try:
+        _QUOTA_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _QUOTA_PATH.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _client_ip(request: Request) -> str:
+    return (
         request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        or request.headers.get("cf-connecting-ip", "").strip()
         or (request.client.host if request.client else "unknown")
     )
-    now = time.monotonic()
-    bucket = _RATE_BUCKETS[client_ip]
-    while bucket and now - bucket[0] > 60.0:
-        bucket.popleft()
-    if len(bucket) >= _RATE_LIMIT_PER_MIN:
-        raise HTTPException(
-            status_code=429,
-            detail=f"Demo rate limit reached ({_RATE_LIMIT_PER_MIN} requests/min). Please wait a moment.",
+
+
+def _device_key(request: Request) -> str:
+    # Combine persistent client header or cookie; fall back to hashed IP + user-agent.
+    hdr = request.headers.get("x-device-id", "").strip()
+    ck = request.cookies.get("dcl_device", "").strip()
+    raw = hdr or ck or f"{_client_ip(request)}|{request.headers.get('user-agent', '')}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+@app.middleware("http")
+async def attach_device_cookie(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/") and "dcl_device" not in request.cookies:
+        dev_id = request.headers.get("x-device-id", "").strip() or uuid.uuid4().hex
+        response.set_cookie(
+            key="dcl_device",
+            value=dev_id[:64],
+            max_age=60 * 60 * 24 * 30,
+            httponly=True,
+            samesite="lax",
         )
-    bucket.append(now)
+    return response
+
+
+def _check_rate_limit(request: Request, cost: int = 1) -> None:
+    if not _PUBLIC_LIMITS_ON:
+        return
+    ip = _client_ip(request)
+    dev = _device_key(request)
+
+    if _RATE_LIMIT_PER_MIN > 0:
+        now = time.monotonic()
+        for bucket_key in (f"ip:{ip}", f"dev:{dev}"):
+            bucket = _RATE_BUCKETS[bucket_key]
+            while bucket and now - bucket[0] > 60.0:
+                bucket.popleft()
+            if len(bucket) >= _RATE_LIMIT_PER_MIN:
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Slow down a moment — max {_RATE_LIMIT_PER_MIN} requests/min per device.",
+                )
+        _RATE_BUCKETS[f"ip:{ip}"].append(now)
+        _RATE_BUCKETS[f"dev:{dev}"].append(now)
+
+    with _QUOTA_LOCK:
+        q = _load_quota()
+        g_used = int(q.get("global", 0))
+        d_used = int(q.get("devices", {}).get(dev, 0))
+        i_used = int(q.get("ips", {}).get(ip, 0))
+
+        if _GLOBAL_DAILY > 0 and g_used + cost > _GLOBAL_DAILY:
+            raise HTTPException(
+                status_code=429,
+                detail="Today's shared demo credit budget has been reached. Please try again tomorrow or run locally with your own Sarvam API key.",
+            )
+        if _PER_DEVICE_DAILY > 0 and d_used + cost > _PER_DEVICE_DAILY:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Daily demo limit reached ({_PER_DEVICE_DAILY} generations/day per device) to protect hackathon credits. Try again tomorrow or run locally with your own Sarvam API key!",
+            )
+        if _PER_IP_DAILY > 0 and i_used + cost > _PER_IP_DAILY:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Daily network limit reached ({_PER_IP_DAILY} generations/day per IP) to protect hackathon credits. Try again tomorrow or run locally with your own Sarvam API key!",
+            )
+
+        q["global"] = g_used + cost
+        q.setdefault("devices", {})[dev] = d_used + cost
+        q.setdefault("ips", {})[ip] = i_used + cost
+        _save_quota(q)
+
+
+@app.get("/api/quota")
+async def get_quota(request: Request) -> dict:
+    if not _PUBLIC_LIMITS_ON:
+        return {"enabled": False}
+    ip = _client_ip(request)
+    dev = _device_key(request)
+    with _QUOTA_LOCK:
+        q = _load_quota()
+        g_used = int(q.get("global", 0))
+        d_used = int(q.get("devices", {}).get(dev, 0))
+        i_used = int(q.get("ips", {}).get(ip, 0))
+    return {
+        "enabled": True,
+        "day": q.get("day"),
+        "device_used": d_used,
+        "device_limit": _PER_DEVICE_DAILY,
+        "device_remaining": max(0, _PER_DEVICE_DAILY - d_used) if _PER_DEVICE_DAILY > 0 else None,
+        "ip_remaining": max(0, _PER_IP_DAILY - i_used) if _PER_IP_DAILY > 0 else None,
+        "global_remaining": max(0, _GLOBAL_DAILY - g_used) if _GLOBAL_DAILY > 0 else None,
+    }
 
 
 class DirectRequest(BaseModel):
@@ -197,18 +316,21 @@ async def direct_script(req: DirectRequest, request: Request) -> dict:
 
 
 @app.post("/api/translate")
-async def translate_beats(req: TranslateRequest) -> dict:
+async def translate_beats(req: TranslateRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     translated = await service.translate_beats(req.beats, req.target_language, req.style_register)
     return {"beats": translated, "language_code": req.target_language, "register": req.style_register}
 
 
 @app.post("/api/transliterate")
-async def transliterate(req: TransliterateRequest) -> dict:
+async def transliterate(req: TransliterateRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     return await service.transliterate_text(req.text, req.target_language, req.source_language)
 
 
 @app.post("/api/parse-doc")
-async def parse_doc(file: UploadFile = File(...)) -> dict:
+async def parse_doc(request: Request, file: UploadFile = File(...)) -> dict:
+    _check_rate_limit(request)
     content = await file.read()
     if len(content) > 12 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large (max 12 MB).")
@@ -219,7 +341,8 @@ async def parse_doc(file: UploadFile = File(...)) -> dict:
 
 
 @app.post("/api/transcribe-voice")
-async def transcribe_voice(file: UploadFile = File(...), language_code: str = Form("unknown")) -> dict:
+async def transcribe_voice(request: Request, file: UploadFile = File(...), language_code: str = Form("unknown")) -> dict:
+    _check_rate_limit(request)
     suffix = Path(file.filename or "voice.webm").suffix or ".webm"
     tmp = STUDIO_DIR / f"mic_{uuid.uuid4().hex[:8]}{suffix}"
     tmp.write_bytes(await file.read())
@@ -237,6 +360,7 @@ async def transcribe_voice(file: UploadFile = File(...), language_code: str = Fo
 async def render_single_beat(req: BeatRenderRequest, request: Request) -> dict:
     _check_rate_limit(request)
     b = req.beat
+    take_count = min(req.take_count, 2) if _PUBLIC_LIMITS_ON else req.take_count
     sem = asyncio.Semaphore(3)
 
     async def _take(i: int) -> dict:
@@ -254,7 +378,7 @@ async def render_single_beat(req: BeatRenderRequest, request: Request) -> dict:
             )
             return {"take": i + 1, **res}
 
-    takes = await asyncio.gather(*[_take(i) for i in range(req.take_count)])
+    takes = await asyncio.gather(*[_take(i) for i in range(take_count)])
     return {"beat_id": b.get("id"), "takes": takes}
 
 
@@ -262,6 +386,7 @@ async def render_single_beat(req: BeatRenderRequest, request: Request) -> dict:
 async def render_beats_stream(req: BatchRenderRequest, request: Request) -> StreamingResponse:
     """Bounded-parallel SSE stream: each beat lights up playable as soon as it finishes."""
     _check_rate_limit(request)
+    beats_to_render = req.beats[:6] if _PUBLIC_LIMITS_ON else req.beats
     sem = asyncio.Semaphore(3)
 
     async def event_gen():
@@ -284,7 +409,7 @@ async def render_beats_stream(req: BatchRenderRequest, request: Request) -> Stre
                 )
             await queue.put({"event": "beat_done", "beat_id": beat_id, "result": res})
 
-        tasks = [asyncio.create_task(_worker(b)) for b in req.beats]
+        tasks = [asyncio.create_task(_worker(b)) for b in beats_to_render]
 
         async def _close_when_done() -> None:
             await asyncio.gather(*tasks, return_exceptions=True)
@@ -498,7 +623,8 @@ async def lab_persona_clash(req: PersonaClashRequest, request: Request) -> dict:
 
 
 @app.post("/api/lab/roundtrip-audit")
-async def lab_roundtrip_audit(req: AuditRequest) -> dict:
+async def lab_roundtrip_audit(req: AuditRequest, request: Request) -> dict:
+    _check_rate_limit(request)
     try:
         return await service.audit_clip_async(req.filename, req.intended_text, req.language_code)
     except Exception as e:
