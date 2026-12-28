@@ -30,22 +30,36 @@ import { TelemetryView } from "./components/TelemetryView";
 
 type ViewKey = "studio" | "voices" | "lab" | "telemetry";
 
-function BrandMark() {
+function BrandMark({ dark }: { dark: boolean }) {
+  const tile = dark ? "#efeee9" : "#141413";
+  const fg = dark ? "#141413" : "#f4f4f2";
   return (
     <svg
-      viewBox="0 0 28 28"
+      viewBox="0 0 64 64"
       fill="none"
-      className="h-6 w-6 text-[#141413]"
+      className="h-7 w-7"
       aria-hidden="true"
     >
-      <circle cx="14" cy="14" r="10.5" stroke="currentColor" strokeWidth="1.25" />
-      <circle cx="14" cy="14" r="5.5" stroke="currentColor" strokeWidth="1.25" />
+      <rect x="2" y="2" width="60" height="60" rx="15" fill={tile} />
       <path
-        d="M14 3.5V8.5M14 19.5V24.5M3.5 14H8.5M19.5 14H24.5"
-        stroke="currentColor"
-        strokeWidth="1.25"
+        d="M11 19V14.5C11 12.567 12.567 11 14.5 11H19M45 11H49.5C51.433 11 53 12.567 53 14.5V19M11 45V49.5C11 51.433 12.567 53 14.5 53H19M45 53H49.5C51.433 53 53 51.433 53 49.5V45"
+        stroke={fg}
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
+      <rect x="19.2" y="22.5" width="6.2" height="21" rx="3.1" fill={fg} />
+      <rect x="28.9" y="16.5" width="6.2" height="31" rx="3.1" fill={fg} />
+      <rect x="38.6" y="21" width="6.2" height="21" rx="3.1" fill={fg} />
+      <line
+        x1="17.5"
+        y1="43.5"
+        x2="46.2"
+        y2="20.5"
+        stroke={tile}
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+      <circle cx="47.4" cy="16.6" r="2.2" fill="#6b8e55" />
     </svg>
   );
 }
@@ -366,7 +380,7 @@ export default function App() {
             title="Director's Cut Lab"
             className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl transition hover:bg-[#f4f4f3]"
           >
-            <BrandMark />
+            <BrandMark dark={theme === "dark"} />
           </button>
 
           {[

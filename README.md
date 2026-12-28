@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="frontend/public/logo-mark.svg" width="52" height="52" alt="Director's Cut Lab logo" />
+</p>
+
 # Director's Cut Lab
 
 **Indic Audio Director & Acting Lab** — built for the Sarvam Year-End Hackathon (**Beta Testers** track).
