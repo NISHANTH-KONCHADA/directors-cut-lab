@@ -4,6 +4,8 @@
 
 # Director's Cut Lab
 
+**Live Demo:** https://directors-cut-lab.onrender.com
+
 **Indic Audio Director & Acting Lab** — built for the Sarvam Year-End Hackathon (**Beta Testers** track).
 
 Turn a vague idea, rough script, or real document into a **parsed, emotion-directed script** and **parallel performed audio** across Indian languages — then put every line on trial inside the built-in **Can It Act?** Beta Lab.
