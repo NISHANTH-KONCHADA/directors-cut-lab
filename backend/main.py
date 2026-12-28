@@ -265,7 +265,7 @@ class AuditRequest(BaseModel):
     language_code: str = "en-IN"
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 async def health() -> dict:
     return {"ok": True, "status": service.status()}
 
@@ -663,7 +663,7 @@ FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
 
-    @app.get("/{full_path:path}")
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
     async def serve_spa(full_path: str) -> FileResponse:
         candidate = FRONTEND_DIST / full_path
         if full_path and candidate.exists() and candidate.is_file():
